@@ -126,12 +126,25 @@ function mapZone(z: Beleidszone, gmCode: string): BeleidszoneForFilter {
   };
 }
 
+/**
+ * Total number of vehicles per time bucket in availability stats: the counts
+ * of all operators are summed per 5-minute measurement first, then aggregated
+ * (e.g. MAX) per bucket. Unlike the sum of the per-operator values, this is
+ * a number of vehicles that was actually parked at the same moment.
+ */
+export interface AvailabilityTotal {
+  time: string;
+  total: number;
+}
+
 export interface BeleidszonesStatsOptions {
   zoneIds: number[];
   startTime: string;
   endTime: string;
   aggregationLevel?: string;
   aggregationFunction?: string;
+  /** Operators to count in the `totals` of availability stats; all operators if empty */
+  operators?: string[];
 }
 
 const MDS_URL = process.env.REACT_APP_MDS_URL;
@@ -242,7 +255,12 @@ export const getBeleidszonesZonesForMetadata = async (
 export const getBeleidszonesAvailabilityStats = async (
   token: string | null,
   options: BeleidszonesStatsOptions
-): Promise<{ availability_stats?: { values: Array<Record<string, unknown>> } } | null> => {
+): Promise<{
+  availability_stats?: {
+    values: Array<Record<string, unknown>>;
+    totals?: AvailabilityTotal[];
+  };
+} | null> => {
   if (!options.zoneIds?.length) return null;
 
   const startTime = moment(options.startTime).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
@@ -257,6 +275,9 @@ export const getBeleidszonesAvailabilityStats = async (
     start_time: startTime,
     end_time: endTime,
   });
+  if (options.operators?.length) {
+    params.set('operators', options.operators.join(','));
+  }
 
   const url = `${DASHBOARD_API_URL}/dashboard-api/stats_v2/availability_stats?${params.toString()}&zone_ids=${options.zoneIds.join(',')}`;
   const response = await dedupedFetch(url, getFetchOptions(token));
