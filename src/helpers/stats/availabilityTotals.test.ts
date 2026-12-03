@@ -1,4 +1,20 @@
-import {getAvailabilityTotalsByTime, getShownOperatorIds, withoutTotals} from './availabilityTotals';
+import {
+  getAvailabilityTotals,
+  getAvailabilityTotalsByTime,
+  getShownOperatorIds,
+  withoutTotals
+} from './availabilityTotals';
+
+describe('getAvailabilityTotals', () => {
+  it('returns the totals with the raw API time', () => {
+    const data = {availability_stats: {values: [], totals: [{time: '2026-08-31T08:00:00', total: 29}]}};
+    expect(getAvailabilityTotals(data)).toEqual([{time: '2026-08-31T08:00:00', total: 29}]);
+  });
+
+  it('returns null when the response has no totals', () => {
+    expect(getAvailabilityTotals({availability_stats: {values: []}})).toBeNull();
+  });
+});
 
 describe('withoutTotals', () => {
   it('removes totals and keeps the values', () => {

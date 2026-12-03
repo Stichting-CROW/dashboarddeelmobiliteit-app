@@ -40,6 +40,16 @@ export const getAvailabilityTotalsByTime = (vehiclesData): Map<string, number> |
   return byTime;
 };
 
+/**
+ * Totals per time bucket from a stats_v2 availability response, with the raw
+ * API time (same shape as getTotalsPerHour). Null if the response has no totals.
+ */
+export const getAvailabilityTotals = (vehiclesData): {time: string; total: number}[] | null => {
+  const totals = vehiclesData?.availability_stats?.totals;
+  if (!Array.isArray(totals)) return null;
+  return totals.map(({time, total}) => ({time, total: Math.round(Number(total) || 0)}));
+};
+
 /** Totals are only valid for the operators they were requested for */
 export const withoutTotals = (vehicleData) => {
   if (!vehicleData?.availability_stats?.totals) return vehicleData;
