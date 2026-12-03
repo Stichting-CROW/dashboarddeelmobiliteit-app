@@ -119,4 +119,19 @@ describe('mergeAggregatedStatsResponses', () => {
       ],
     });
   });
+
+  it('drops totals when merging batches, as peaks cannot be summed', () => {
+    const timescaleKey = 'availability_stats';
+    const batch = (check: number) => ({
+      [timescaleKey]: {
+        values: [{ time: '2026-08-31T00:00:00', check }],
+        totals: [{ time: '2026-08-31T00:00:00', total: check }],
+      },
+    });
+
+    const merged = mergeAggregatedStatsResponses([batch(4), batch(6)], timescaleKey) as any;
+
+    expect(merged[timescaleKey].values).toEqual([{ time: '2026-08-31T00:00:00', check: 10 }]);
+    expect(merged[timescaleKey].totals).toBeUndefined();
+  });
 });

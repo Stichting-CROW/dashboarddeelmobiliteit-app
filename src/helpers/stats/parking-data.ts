@@ -1,6 +1,7 @@
 import moment from 'moment-timezone';
 import {getAggregatedStats, getAggregatedStats_timescaleDB} from '../../api/aggregatedStats';
 import { getBeleidszonesAvailabilityStats } from '../../api/beleidszones';
+import { getShownOperatorIds, withoutTotals } from './availabilityTotals';
 
 import {
   prepareAggregatedStatsData,
@@ -40,10 +41,13 @@ export const getAggregatedVehicleData = async (token, filter, zones, metadata) =
         endTime: tot.toISOString(),
         aggregationLevel: filter.ontwikkelingaggregatie,
         aggregationFunction: filter.ontwikkelingaggregatie_function || 'MAX',
+        operators: getShownOperatorIds(filter, metadata),
       });
     }
     if (!aggregatedVehicleData) {
-      aggregatedVehicleData = await getAggregatedStats_timescaleDB(token, 'available_vehicles', options);
+      aggregatedVehicleData = withoutTotals(
+        await getAggregatedStats_timescaleDB(token, 'available_vehicles', options)
+      );
     }
   } else {
     aggregatedVehicleData = await getAggregatedStats(token, 'available_vehicles', options);
