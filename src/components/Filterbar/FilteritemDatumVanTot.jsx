@@ -14,7 +14,18 @@ const parseUrlDate = (dateParam) => {
   return parsed.isValid() ? parsed.toDate() : null;
 };
 
-const getInitialDatesFromUrl = (defaultStartDate, defaultEndDate, filterOntwikkelingVan, filterOntwikkelingTot) => {
+/**
+ * Limits a date range so the end date is not after maxDate and the start
+ * date is not after the end date. Returns the range unchanged without maxDate.
+ */
+const clampRange = (start, end, maxDate) => {
+  if (!maxDate || !end || end <= maxDate) {
+    return { start, end };
+  }
+  return { start: start && start > maxDate ? maxDate : start, end: maxDate };
+};
+
+const getInitialDatesFromUrl = (defaultStartDate, defaultEndDate, filterOntwikkelingVan, filterOntwikkelingTot, maxDate) => {
   const searchParams = new URLSearchParams(window.location.search);
   const startDateParam = searchParams.get('start_date');
   const endDateParam = searchParams.get('end_date');
@@ -23,14 +34,17 @@ const getInitialDatesFromUrl = (defaultStartDate, defaultEndDate, filterOntwikke
     const start = parseUrlDate(startDateParam);
     const end = parseUrlDate(endDateParam);
     if (start && end) {
-      return { startDate: start, endDate: end };
+      const clamped = clampRange(start, end, maxDate);
+      return { startDate: clamped.start, endDate: clamped.end };
     }
   }
 
-  return {
-    startDate: defaultStartDate || filterOntwikkelingVan,
-    endDate: defaultEndDate || filterOntwikkelingTot,
-  };
+  const clamped = clampRange(
+    defaultStartDate || filterOntwikkelingVan,
+    defaultEndDate || filterOntwikkelingTot,
+    maxDate
+  );
+  return { startDate: clamped.start, endDate: clamped.end };
 };
 
 function FilterItemDatumVanTot({
@@ -39,6 +53,7 @@ function FilterItemDatumVanTot({
   defaultEndDate,
   defaultPresetView = undefined,
   showPresetOptionsByDefault = false,
+  maxDate = undefined,
 }) {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,7 +74,8 @@ function FilterItemDatumVanTot({
     defaultStartDate,
     defaultEndDate,
     filterOntwikkelingVan,
-    filterOntwikkelingTot
+    filterOntwikkelingTot,
+    maxDate
   );
 
   const [startDate, setStartDate] = useState(initialDates.startDate);
@@ -69,6 +85,15 @@ function FilterItemDatumVanTot({
   const toDateKey = (date) => format(date, 'yyyy-MM-dd');
 
   const getPresetDateConfig = (view) => {
+    const config = getUnclampedPresetDateConfig(view);
+    if (!config) {
+      return null;
+    }
+    const { start, end } = clampRange(config.start, config.end, maxDate);
+    return { ...config, start, end };
+  };
+
+  const getUnclampedPresetDateConfig = (view) => {
     const today = new Date((new Date()).toDateString());
 
     switch(view) {
@@ -164,20 +189,26 @@ function FilterItemDatumVanTot({
     const startDateParam = searchParams.get('start_date');
     const endDateParam = searchParams.get('end_date');
     
-    if (startDateParam && endDateParam) {
-      const startDateObj = parseUrlDate(startDateParam);
-      const endDateObj = parseUrlDate(endDateParam);
-      
-      if (startDateObj && endDateObj) {
-        setStartDate(startDateObj);
-        setEndDate(endDateObj);
+    const parsedStart = startDateParam ? parseUrlDate(startDateParam) : null;
+    const parsedEnd = endDateParam ? parseUrlDate(endDateParam) : null;
 
-        const currentStart = moment(filterOntwikkelingVan).format('YYYY-MM-DD');
-        const currentEnd = moment(filterOntwikkelingTot).format('YYYY-MM-DD');
-        
-        if (startDateParam !== currentStart || endDateParam !== currentEnd) {
-          updateFilter(startDateObj, endDateObj);
-        }
+    if (parsedStart && parsedEnd) {
+      const { start: startDateObj, end: endDateObj } = clampRange(parsedStart, parsedEnd, maxDate);
+      setStartDate(startDateObj);
+      setEndDate(endDateObj);
+
+      const currentStart = moment(filterOntwikkelingVan).format('YYYY-MM-DD');
+      const currentEnd = moment(filterOntwikkelingTot).format('YYYY-MM-DD');
+      const clampedStartKey = toDateKey(startDateObj);
+      const clampedEndKey = toDateKey(endDateObj);
+
+      if (
+        clampedStartKey !== currentStart ||
+        clampedEndKey !== currentEnd ||
+        clampedStartKey !== startDateParam ||
+        clampedEndKey !== endDateParam
+      ) {
+        updateFilter(startDateObj, endDateObj);
       }
     } else if (defaultPresetView) {
       const presetConfig = getPresetDateConfig(defaultPresetView);
@@ -189,9 +220,10 @@ function FilterItemDatumVanTot({
         updateFilter(start, end, agg);
       }
     } else if (defaultStartDate && defaultEndDate) {
-      setStartDate(defaultStartDate);
-      setEndDate(defaultEndDate);
-      updateFilter(defaultStartDate, defaultEndDate);
+      const { start, end } = clampRange(defaultStartDate, defaultEndDate, maxDate);
+      setStartDate(start);
+      setEndDate(end);
+      updateFilter(start, end);
     }
   }, []); // Only run on mount
 
@@ -207,17 +239,18 @@ function FilterItemDatumVanTot({
       return;
     }
 
-    const startDateObj = parseUrlDate(startDateParam);
-    const endDateObj = parseUrlDate(endDateParam);
-    if (!startDateObj || !endDateObj) {
+    const parsedStart = parseUrlDate(startDateParam);
+    const parsedEnd = parseUrlDate(endDateParam);
+    if (!parsedStart || !parsedEnd) {
       return;
     }
+    const { start: startDateObj, end: endDateObj } = clampRange(parsedStart, parsedEnd, maxDate);
 
     setStartDate((prev) =>
-      prev && toDateKey(prev) === startDateParam ? prev : startDateObj
+      prev && toDateKey(prev) === toDateKey(startDateObj) ? prev : startDateObj
     );
     setEndDate((prev) =>
-      prev && toDateKey(prev) === endDateParam ? prev : endDateObj
+      prev && toDateKey(prev) === toDateKey(endDateObj) ? prev : endDateObj
     );
   }, [searchParams]);
 
@@ -272,6 +305,7 @@ function FilterItemDatumVanTot({
           end = addDays(endDate, 1);
           break;
       }
+      ({ start, end } = clampRange(start, end, maxDate));
     }
     
     setStartDate(start)
@@ -322,6 +356,7 @@ function FilterItemDatumVanTot({
           startDate={startDate}
           endDate={endDate}
           dateFormat="yyyy-MM-dd"
+          maxDate={maxDate}
           selectsRange
           inline
         />
