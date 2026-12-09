@@ -242,7 +242,7 @@ function Filterbar({
 
           {isLoggedIn && showduur && <FilteritemDuur />}
 
-          {showvantot && (
+          {showvantot && !isBeleidsinfoBeta && (
             <Fieldset title="Periode">
               <FilteritemDatumVanTot
                 presetButtons={[
@@ -261,6 +261,25 @@ function Filterbar({
             </Fieldset>
           )}
 
+          {/* Beleidsinfo (beta) only has complete data up to and including yesterday */}
+          {showvantot && isBeleidsinfoBeta && (
+            <Fieldset title="Periode">
+              <FilteritemDatumVanTot
+                presetButtons={[
+                  { key: 'fdvt-po3', view: 'laatste7dagen_yesterday', label: 'Laatste 7 dagen' },
+                  { key: 'fdvt-po4', view: 'laatste30dagen_yesterday', label: 'Laatste 30 dagen' },
+                  { key: 'fdvt-po5', view: 'laatste90dagen_yesterday', label: 'Laatste 90 dagen' },
+                  { key: 'fdvt-po6', view: 'laatste12maanden', label: 'Laatste 12 maanden' },
+                  { key: 'fdvt-po7', view: 'ditjaar', label: 'Dit jaar' },
+                  { key: 'fdvt-po8', view: 'vorigjaar', label: 'Vorig jaar' },
+                ]}
+                defaultStartDate={moment().subtract(31, 'days').startOf('day').toDate()}
+                defaultEndDate={moment().subtract(1, 'day').startOf('day').toDate()}
+                maxDate={moment().subtract(1, 'day').startOf('day').toDate()}
+              />
+            </Fieldset>
+          )}
+
           <Fieldset
             title="Plaats"
             titleAddon={isLoggedIn && ispark && !isNlWideAccount
@@ -270,7 +289,7 @@ function Filterbar({
             <FilteritemGebieden />
           </Fieldset>
 
-          {filterGebied && (
+          {filterGebied && !isBeleidsinfoBeta && (
             <Fieldset title="Zones">
               <FilteritemZones
                 zonesToShow={zonesToShow}
@@ -322,7 +341,7 @@ function Filterbar({
           rel="external noreferrer"
           className="underline"
         >
-          2026-11-26
+          2026-12-09
         </a>
       </div>
     </>
