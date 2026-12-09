@@ -15,6 +15,7 @@ import {
   getTotalsPerHour,
   getSummedTotalsPerWeekdayAndHour
 } from '../../helpers/stats/parking-data';
+import {getAvailabilityTotals} from '../../helpers/stats/availabilityTotals';
 
 import TimeGrid from './TimeGrid';
 
@@ -62,7 +63,10 @@ function TimeGridVehicleAvailability({}) {
     (async () => {
       const vehicleData = await fetchData();
       if(! vehicleData) return;
-      const totals = getTotalsPerHour(vehicleData.availability_stats.values);
+      // Prefer the API totals (vehicles parked at the same moment) over the
+      // sum of the hourly maxima per provider
+      const totals = getAvailabilityTotals(vehicleData)
+        ?? getTotalsPerHour(vehicleData.availability_stats.values);
       const aggregatedTotals = getSummedTotalsPerWeekdayAndHour(totals);
       setTotalsPerWeekdayAndHour(aggregatedTotals);
     })();
