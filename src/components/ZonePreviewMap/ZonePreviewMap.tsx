@@ -19,6 +19,17 @@ interface ZonePreviewMapProps {
   className?: string;
 }
 
+/** Stable id list so "2,1" and "1,2" describe the same selection. */
+const normalizeZoneIds = (value: unknown): string => {
+  if (value == null) return '';
+  return String(value)
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+    .sort()
+    .join(',');
+};
+
 /**
  * Small map tile (200x200px) that shows the polygon of the selected zone.
  * Only renders when exactly 1 zone is selected.
@@ -53,9 +64,16 @@ function ZonePreviewMap({ className = '' }: ZonePreviewMapProps) {
       ? selectedZone.geography_type
       : 'monitoring';
 
+  // zones_geodata is replaced asynchronously and can still hold the polygon
+  // of the zone that was selected before this one. Draw only a shape that
+  // belongs to the current selection.
+  const geodataMatchesSelection =
+    hasExactlyOneZone &&
+    normalizeZoneIds(zonesGeodata?.filter) === normalizeZoneIds(filterZones);
+
   useEffect(() => {
     if (
-      !hasExactlyOneZone ||
+      !geodataMatchesSelection ||
       !mapContainerRef.current ||
       !zonesGeodata?.data?.features?.length
     ) {
@@ -154,13 +172,13 @@ function ZonePreviewMap({ className = '' }: ZonePreviewMapProps) {
       }
     };
   }, [
-    hasExactlyOneZone,
+    geodataMatchesSelection,
     zonesGeodata?.data?.features,
     geographyType,
     zonesGeodata?.filter
   ]);
 
-  if (!hasExactlyOneZone || !zonesGeodata?.data?.features?.length) {
+  if (!geodataMatchesSelection || !zonesGeodata?.data?.features?.length) {
     return null;
   }
 

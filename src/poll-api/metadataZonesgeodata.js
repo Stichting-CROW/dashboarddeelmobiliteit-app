@@ -18,6 +18,22 @@ export const getEmptyZonesGeodataPayload = () => {
 const mdsZonesCache = new Map();
 
 /**
+ * Bumped on every geodata update that may publish a polygon. Responses from
+ * older calls are dropped so a slow fetch for the previously selected zone
+ * cannot overwrite the shape of the zone the user just picked.
+ */
+let zonesGeodataRequest = 0;
+
+const parseSelectedZoneIds = (zonesValue) => {
+  if (!zonesValue) return null;
+  const ids = String(zonesValue)
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  return ids.length > 0 ? ids : null;
+};
+
+/**
  * Area selection (`gebied|zones`) the map was last zoomed to. Zone geodata gets
  * rebuilt for several reasons (login, zone reload, switching data source), but the
  * map may only be re-fitted when the user actually picked another place or zone.
@@ -117,10 +133,17 @@ export const updateZonesgeodata = (store) => {
     if (store === undefined) return false;
 
     const state = store.getState();
-    if (state.metadata.zones_loaded === false) return false;
-
     const pathName = typeof window !== 'undefined' ? window.location?.pathname ?? '' : '';
     const useMds = pathName.includes('/stats/beleidszones');
+
+    // Choosing a zone reloads the beleidszones list and sets zones_loaded to
+    // false before that reload finishes. The stats preview polygon comes from
+    // MDS, not from that list, so the reload must not skip the new shape.
+    // Other pages still wait until their zone list is available.
+    if (state.metadata.zones_loaded === false && !useMds) return false;
+
+    const requestId = ++zonesGeodataRequest;
+    const isCurrentRequest = () => requestId === zonesGeodataRequest;
 
     const shouldZoom = claimZoomForSelection(state);
 
@@ -163,9 +186,7 @@ export const updateZonesgeodata = (store) => {
       const cachedZones = mdsZonesCache.get(gmCode);
 
       if (cachedZones) {
-        const selectedZoneIds = state.filter.zones
-          ? state.filter.zones.split(',').map((id) => id.trim()).filter(Boolean)
-          : null;
+        const selectedZoneIds = parseSelectedZoneIds(state.filter.zones);
         buildGeodataFromMdsZones(cachedZones, selectedZoneIds, store, state, shouldZoom);
         return;
       }
@@ -183,15 +204,25 @@ export const updateZonesgeodata = (store) => {
           return response.json();
         })
         .then((raw) => {
+          // A newer selection has already taken over this update.
+          if (!isCurrentRequest()) return;
           const zones = Array.isArray(raw) ? raw : raw?.zones ?? raw?.data ?? [];
           mdsZonesCache.set(gmCode, zones);
-          const selectedZoneIds = state.filter.zones
-            ? state.filter.zones.split(',').map((id) => id.trim()).filter(Boolean)
-            : null;
-          buildGeodataFromMdsZones(zones, selectedZoneIds, store, state, shouldZoom);
+          const liveState = store.getState();
+          const selectedZoneIds = parseSelectedZoneIds(liveState.filter?.zones);
+          buildGeodataFromMdsZones(
+            zones,
+            selectedZoneIds,
+            store,
+            liveState,
+            shouldZoom
+          );
         })
         .catch((ex) => console.error('unable to fetch MDS zone geodata', ex))
-        .finally(() => store.dispatch({ type: 'SHOW_LOADING', payload: false }));
+        .finally(() => {
+          if (!isCurrentRequest()) return;
+          store.dispatch({ type: 'SHOW_LOADING', payload: false });
+        });
 
       return;
     }
@@ -215,11 +246,15 @@ export const updateZonesgeodata = (store) => {
         return response.json();
       })
       .then((metadata) => {
+        if (!isCurrentRequest()) return;
         if (!metadata?.zones) return;
-        buildGeodataFromDashboardZones(metadata, store, state, shouldZoom);
+        buildGeodataFromDashboardZones(metadata, store, store.getState(), shouldZoom);
       })
       .catch((ex) => console.error('unable to fetch zone geodata', ex))
-      .finally(() => store.dispatch({ type: 'SHOW_LOADING', payload: false }));
+      .finally(() => {
+        if (!isCurrentRequest()) return;
+        store.dispatch({ type: 'SHOW_LOADING', payload: false });
+      });
   } catch (ex) {
     console.error('Unable to update zones', ex);
   }
