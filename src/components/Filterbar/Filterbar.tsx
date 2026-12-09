@@ -341,7 +341,7 @@ function Filterbar({
           rel="external noreferrer"
           className="underline"
         >
-          2026-11-26
+          2026-12-09
         </a>
       </div>
     </>

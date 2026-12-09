@@ -1,5 +1,24 @@
 # Dashboard Deelmobiliteit app Releases
 
+## Release 2026-12-09
+
+**Statistiek: Beleidsinfo (beta)**
+
+- ✨ Beleidsinfo (beta) staat nu in het menu onder Statistiek, direct onder Beleidsinfo
+- ✨ De periode loopt tot en met gisteren, omdat de data van vandaag nog niet compleet is. Standaard zie je de laatste 30 dagen tot en met gisteren; latere dagen zijn niet te kiezen en de snelkeuzes 'Vandaag' en 'Laatste 2 dagen' zijn vervallen
+- ✨ De keuze voor 'Zones' wordt op deze pagina niet meer getoond, omdat de grafieken over de hele gemeente gaan
+
+**Statistiek: Hubs en verbodsgebieden**
+
+- 🐛 Opgelost: in de grafiek Beschikbare voertuigen telde de pop-up de capaciteitslijn (en de lijn van de vorige periode) mee in het totaal
+- ✨ 'Totaal' in de grafiek Beschikbare voertuigen toont nu het hoogste aantal voertuigen dat tegelijk geparkeerd stond, in plaats van de optelsom van de maxima per aanbieder. Dit totaal staat ook als kolom in de CSV-export, en de (i)-knop legt uit hoe er geteld wordt
+- ✨ 'Gemiddelde bezetting' in het tijdsrooster gebruikt ook het aantal voertuigen dat tegelijk geparkeerd stond
+- 🐛 Opgelost: bij het wisselen van zone toonde de kleine kaart soms de vorm van de eerder gekozen zone
+
+**Documentatie**
+
+- 🪄 Nieuwe pagina 'Rollen en rechten': welke rollen er zijn, welke rechten daarbij horen en welke data elk type organisatie ziet. Handig als basis voor de eigen autorisatiematrix
+
 ## Release 2026-11-26
 
 **Statistiek: Beleidsinfo (beta)**
