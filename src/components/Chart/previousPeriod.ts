@@ -10,6 +10,10 @@ export const sumProviders = (row: ChartRow): number =>
     .filter(isProviderKey)
     .reduce((sum, key) => sum + (Number(row[key]) || 0), 0);
 
+/** The row's own "Totaal" if it has one (e.g. from the API), else the sum of its providers */
+const rowTotal = (row: ChartRow): number =>
+  typeof row[TOTAAL_KEY] === 'number' ? (row[TOTAAL_KEY] as number) : sumProviders(row);
+
 /**
  * Adds the total of the previous period to each row of the current period,
  * aligned by position: the first interval of the current period is compared
@@ -20,6 +24,6 @@ export const mergePreviousPeriodTotals = (rows: ChartRow[], previousRows: ChartR
   if (!previousRows) return rows;
   return rows.map((row, index) => ({
     ...row,
-    [PREVIOUS_TOTAAL_KEY]: previousRows[index] ? sumProviders(previousRows[index]) : null
+    [PREVIOUS_TOTAAL_KEY]: previousRows[index] ? rowTotal(previousRows[index]) : null
   }));
 };

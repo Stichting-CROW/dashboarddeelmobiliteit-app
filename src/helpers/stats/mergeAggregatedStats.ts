@@ -123,10 +123,13 @@ export const mergeAggregatedStatsResponses = (
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([, value]) => value);
 
+  // `totals` (peak of the summed counts) cannot be combined from per-batch
+  // totals, so they are left out and callers fall back to summing `values`.
+  const {totals, ...section} = usable[0][responseKey];
   return {
     ...usable[0],
     [responseKey]: {
-      ...usable[0][responseKey],
+      ...section,
       values: merged,
     },
   };

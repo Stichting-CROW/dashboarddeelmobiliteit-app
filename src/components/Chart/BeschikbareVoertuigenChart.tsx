@@ -42,6 +42,7 @@ import {
   getAggregatedVehicleData,
   getAggregatedChartData
 } from '../../helpers/stats/index';
+import {getAvailabilityTotalsByTime} from '../../helpers/stats/availabilityTotals';
 
 import {CustomizedXAxisTick, CustomizedYAxisTick} from './CustomizedAxisTick.jsx';
 import {CustomizedTooltip} from './CustomizedTooltip.jsx';
@@ -139,6 +140,19 @@ function BeschikbareVoertuigenChart({
     ? getAggregatedChartData(previousVehiclesData, getPreviousPeriodFilter(filter), zones, aanbieders)
     : null;
 
+  // Highest number of vehicles parked at the same moment, per interval (from
+  // the API). Null for data without totals; then the providers are summed.
+  const totalsByTime = getAvailabilityTotalsByTime(vehiclesData);
+  const previousTotalsByTime = getAvailabilityTotalsByTime(previousVehiclesData);
+  const hasPeakTotals = totalsByTime !== null;
+
+  const getRowTotal = (row, totals: Map<string, number> | null) => {
+    if (totals) return totals.get(row.time) ?? 0;
+    return Object.keys(row)
+      .filter(k => k !== 'time' && k !== 'name')
+      .reduce((sum, k) => sum + (Number(row[k]) || 0), 0);
+  };
+
   const getChartDataWithNiceDates = (data) => {
     if (!data?.length) return [];
     const aggregationLevel = filter.ontwikkelingaggregatie;
@@ -149,15 +163,17 @@ function BeschikbareVoertuigenChart({
       const timeFormatted = moment(x.time ? x.time : x.name).format(dateFormat);
       const row = { ...x, time: timeFormatted };
       if (showTotaal) {
-        const totaal = providerKeys.reduce((sum, k) => sum + (Number(x[k]) || 0), 0);
-        row[TOTAAL_KEY] = totaal;
+        row[TOTAAL_KEY] = getRowTotal(x, totalsByTime);
       }
       return row;
     });
   };
+  const previousChartDataWithTotals = previousChartData && previousTotalsByTime
+    ? previousChartData.map(row => ({ ...row, [TOTAAL_KEY]: getRowTotal(row, previousTotalsByTime) }))
+    : previousChartData;
   const chartDataWithNiceDatesRaw = mergePreviousPeriodTotals(
     getChartDataWithNiceDates(chartData),
-    previousChartData
+    previousChartDataWithTotals
   );
   const valueKeys = chartDataWithNiceDatesRaw?.[0]
     ? Object.keys(chartDataWithNiceDatesRaw[0]).filter((k) => k !== 'time' && k !== 'name')
@@ -336,7 +352,10 @@ function BeschikbareVoertuigenChart({
 
           {chartData && chartData.length > 0 && <div className="flex justify-center flex-col ml-2">
             <button onClick={() => {
-              const preparedData = prepareDataForCsv(chartData);
+              const csvRows = hasPeakTotals
+                ? chartData.map(row => ({ ...row, [TOTAAL_KEY]: getRowTotal(row, totalsByTime) }))
+                : chartData;
+              const preparedData = prepareDataForCsv(csvRows);
               const filename = `${moment(filter.ontwikkelingvan).format('YYYY-MM-DD')}_to_${moment(filter.ontwikkelingtot).format('YYYY-MM-DD')}_beschikbare_voertuigen`;
               downloadCsv(preparedData, filename);
             }} className="opacity-50 cursor-pointer">
@@ -350,8 +369,29 @@ function BeschikbareVoertuigenChart({
           <div className="flex">
             {doShowDetailledAggregatedData(filter, zones) && (
               <InfoTooltip className="mx-2 inline-block">
-                {/*Zie in ieder tijdsinterval wat de minimale bezetting was, de gemiddelde bezetting of juist de maximale bezetting.*/}
-                Zie in ieder tijdsinterval wat de maximale bezetting was.
+                <span className="block">
+                  Het aantal geparkeerde voertuigen in de zone wordt ongeveer elke 5 minuten geteld.
+                </span>
+                <span className="block mt-2">
+                  <b>Max per aanbieder:</b> de hoogste telling van die aanbieder binnen het
+                  tijdsinterval (bijvoorbeeld de dag).
+                </span>
+                <span className="block mt-2">
+                  {hasPeakTotals ? (
+                    <>
+                      <b>Totaal:</b> het hoogste aantal voertuigen dat binnen het tijdsinterval
+                      tegelijk in de zone stond, van alle getoonde aanbieders samen. Dit is meestal
+                      lager dan de optelsom van de lijnen per aanbieder, omdat aanbieders hun
+                      maximum vaak op verschillende momenten bereiken.
+                    </>
+                  ) : (
+                    <>
+                      <b>Totaal:</b> de optelsom van de maxima per aanbieder. Omdat aanbieders hun
+                      maximum vaak op verschillende momenten bereiken, kan dit hoger zijn dan het
+                      aantal voertuigen dat er ooit tegelijk stond.
+                    </>
+                  )}
+                </span>
               </InfoTooltip>
             )}
 

@@ -2,6 +2,7 @@
 
 import './CustomizedTooltip.css';
 import {formatNumber} from './chartFormatting';
+import {getTooltipTotal} from './tooltipTotal';
 
 const tooltipTextColor = '#333333';
 
@@ -37,14 +38,9 @@ const CustomizedTooltip = ({
 
     const arrayReverseObj = obj => Object.keys(obj).sort().reverse().map(key=> ({ ...obj[key], key }) );
 
-    const hasTotaalSeries = payload.some(x => x.name === 'Totaal');
-    const sumValue = () => {
-      let res = 0;
-      payload.forEach(x => {
-        res += Number(x.value) || 0;
-      });
-      return res;
-    };
+    // Sum of the provider series; null if the chart has its own "Totaal" series
+    // or if there is nothing to sum. Capacity and previous period are left out.
+    const total = getTooltipTotal(payload);
 
     const rootStyle = { color: tooltipTextColor, ...contentStyle };
 
@@ -60,9 +56,9 @@ const CustomizedTooltip = ({
             </li>
           ))}
         </ul>
-        {!hasTotaalSeries && payload.length > 1 && (
+        {total !== null && (
           <div className="my-0" style={{ color: tooltipTextColor }}>
-            Totaal: {displayValue(sumValue())}
+            Totaal: {displayValue(total)}
           </div>
         )}
       </div>
