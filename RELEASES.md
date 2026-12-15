@@ -1,5 +1,27 @@
 # Dashboard Deelmobiliteit app Releases
 
+## Release 2026-12-15
+
+**Statistiek**
+
+- 🐛 Op Beleidsinfo en bij Hubs en verbodsgebieden is 'Totaal' in de grafiek 'Beschikbare voertuigen' nu het hoogste aantal voertuigen dat tegelijk geparkeerd stond, en niet meer de som van de pieken per aanbieder. De capaciteit telt niet meer mee in het totaal van de tooltip. De info-knop legt uit hoe er geteld wordt
+- 🐛 'Gemiddelde bezetting' gebruikt dezelfde gelijktijdige aantallen, zodat het raster niet meer de pieken per aanbieder bij elkaar optelt
+- 🐛 Opgelost: bij Hubs en verbodsgebieden verscheen na het kiezen van een andere zone soms nog de vorm van de vorige zone in het voorbeeld
+
+**Statistiek: Beleidsinfo (beta)**
+
+- 🪄 Beleidsinfo (beta) staat in het menu onder Statistiek, direct onder Beleidsinfo
+- ✨ Je kunt geen datum na gisteren kiezen. De standaardperiode is de laatste 30 dagen tot en met gisteren; 'Vandaag' en 'Laatste 2 dagen' zijn vervallen
+- ✨ De zoneselectie is verborgen; de grafieken gelden voor de hele gemeente
+
+**Documentatie**
+
+- 🪄 Nieuwe pagina 'Rollen en rechten' onder Gebruikers en rechten: welk organisatietype welke data ziet, en welke functies bij elke rol horen
+
+**Aanbieders**
+
+- 🪄 SnappCar heeft een eigen naam, kleur en link naar de website
+
 ## Release 2026-11-26
 
 **Statistiek: Beleidsinfo (beta)**
