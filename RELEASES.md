@@ -2,25 +2,28 @@
 
 ## Release 2026-12-15
 
-**Statistiek**
-
-- 🐛 Op Beleidsinfo en bij Hubs en verbodsgebieden is 'Totaal' in de grafiek 'Beschikbare voertuigen' nu het hoogste aantal voertuigen dat tegelijk geparkeerd stond, en niet meer de som van de pieken per aanbieder. De capaciteit telt niet meer mee in het totaal van de tooltip. De info-knop legt uit hoe er geteld wordt
-- 🐛 'Gemiddelde bezetting' gebruikt dezelfde gelijktijdige aantallen, zodat het raster niet meer de pieken per aanbieder bij elkaar optelt
-- 🐛 Opgelost: bij Hubs en verbodsgebieden verscheen na het kiezen van een andere zone soms nog de vorm van de vorige zone in het voorbeeld
-
-**Statistiek: Beleidsinfo (beta)**
-
-- 🪄 Beleidsinfo (beta) staat in het menu onder Statistiek, direct onder Beleidsinfo
-- ✨ Je kunt geen datum na gisteren kiezen. De standaardperiode is de laatste 30 dagen tot en met gisteren; 'Vandaag' en 'Laatste 2 dagen' zijn vervallen
-- ✨ De zoneselectie is verborgen; de grafieken gelden voor de hele gemeente
-
-**Documentatie**
-
-- 🪄 Nieuwe pagina 'Rollen en rechten' onder Gebruikers en rechten: welk organisatietype welke data ziet, en welke functies bij elke rol horen
-
 **Aanbieders**
 
 - 🪄 SnappCar heeft een eigen naam, kleur en link naar de website
+
+## Release 2026-12-09
+
+**Statistiek: Beleidsinfo (beta)**
+
+- ✨ Beleidsinfo (beta) staat nu in het menu onder Statistiek, direct onder Beleidsinfo
+- ✨ De periode loopt tot en met gisteren, omdat de data van vandaag nog niet compleet is. Standaard zie je de laatste 30 dagen tot en met gisteren; latere dagen zijn niet te kiezen en de snelkeuzes 'Vandaag' en 'Laatste 2 dagen' zijn vervallen
+- ✨ De keuze voor 'Zones' wordt op deze pagina niet meer getoond, omdat de grafieken over de hele gemeente gaan
+
+**Statistiek: Hubs en verbodsgebieden**
+
+- 🐛 Opgelost: in de grafiek Beschikbare voertuigen telde de pop-up de capaciteitslijn (en de lijn van de vorige periode) mee in het totaal
+- ✨ 'Totaal' in de grafiek Beschikbare voertuigen toont nu het hoogste aantal voertuigen dat tegelijk geparkeerd stond, in plaats van de optelsom van de maxima per aanbieder. Dit totaal staat ook als kolom in de CSV-export, en de (i)-knop legt uit hoe er geteld wordt
+- ✨ 'Gemiddelde bezetting' in het tijdsrooster gebruikt ook het aantal voertuigen dat tegelijk geparkeerd stond
+- 🐛 Opgelost: bij het wisselen van zone toonde de kleine kaart soms de vorm van de eerder gekozen zone
+
+**Documentatie**
+
+- 🪄 Nieuwe pagina 'Rollen en rechten': welke rollen er zijn, welke rechten daarbij horen en welke data elk type organisatie ziet. Handig als basis voor de eigen autorisatiematrix
 
 ## Release 2026-11-26
 
