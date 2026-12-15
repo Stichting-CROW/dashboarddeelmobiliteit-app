@@ -1,5 +1,11 @@
 # Dashboard Deelmobiliteit app Releases
 
+## Release 2026-12-15
+
+**Aanbieders**
+
+- 🪄 SnappCar heeft een eigen naam, kleur en link naar de website
+
 ## Release 2026-12-09
 
 **Statistiek: Beleidsinfo (beta)**
