@@ -52,6 +52,7 @@ export const getPrettyProviderName = (system_id) => {
     'keobike': 'KeoBike',
     'lime': 'Lime',
     'tier': 'TIER',
+    'snappcar': 'SnappCar',
     'dott': 'Dott',
     'uwdeelfiets': 'Uw Deelfiets',
     'voi': 'Voi'
@@ -85,6 +86,7 @@ export const getProviderWebsiteUrl = (system_id) => {
     'keobike': 'https://keobike.nl/',
     'lime': 'https://www.li.me/',
     'tier': 'https://www.tier.app/',
+    'snappcar': 'https://www.snappcar.nl',
     'dott': 'https://ridedott.com/',
     'uwdeelfiets': 'https://www.uwdeelfiets.nl/',
     'voi': 'https://voi.com/nl',
@@ -201,6 +203,11 @@ export const getProvider = (system_id) => {
       website: 'https://www.tier.app/',
       logo: 'https://raw.githubusercontent.com/Stichting-CROW/dashboarddeelmobiliteit-datakwaliteit/main/logos/tier.png',
     },
+    'snappcar': {
+      name: 'SnappCar',
+      website: 'https://www.snappcar.nl',
+      logo: '',
+    },
     'dott': {
       name: 'Dott',
       website: 'https://ridedott.com/',
@@ -245,6 +252,7 @@ export const getProviderColors = () => {
     'moveyou': '#13D6A6',
     'hely': '#fd645c',
     'tier': '#0d123f',
+    'snappcar': '#3bc4ff',
     'dott': '#00a8e9',
     'voi': '#f26961',
   }
