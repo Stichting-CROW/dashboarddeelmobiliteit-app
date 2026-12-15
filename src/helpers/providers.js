@@ -252,7 +252,7 @@ export const getProviderColors = () => {
     'moveyou': '#13D6A6',
     'hely': '#fd645c',
     'tier': '#0d123f',
-    'snappcar': '#3bc4ff',
+    'snappcar': '#ff640a',
     'dott': '#00a8e9',
     'voi': '#f26961',
   }
